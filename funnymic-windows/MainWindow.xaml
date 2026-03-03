@@ -1,0 +1,293 @@
+<Window x:Class="FunnyMic.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:FunnyMic.Converters"
+        Title="FunnyMic" Height="850" Width="420"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanMinimize"
+        Background="#18181b">
+
+    <Window.Resources>
+        <conv:BoolToColorConverter x:Key="BoolToColor" />
+        <conv:LevelToWidthConverter x:Key="LevelToWidth" />
+        <conv:LevelToColorConverter x:Key="LevelToColor" />
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+        <!-- Preset button style -->
+        <Style x:Key="PresetButton" TargetType="Button">
+            <Setter Property="Background" Value="#3f3f46"/>
+            <Setter Property="Foreground" Value="#e4e4e7"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,6"/>
+            <Setter Property="Margin" Value="3"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#52525b"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Toggle checkbox style for effect enable -->
+        <Style x:Key="EffectToggle" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#a1a1aa"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Effect section border style -->
+        <Style x:Key="EffectSection" TargetType="Border">
+            <Setter Property="Background" Value="#27272a"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Grid Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>  <!-- 0: Title -->
+                <RowDefinition Height="Auto"/>  <!-- 1: Input -->
+                <RowDefinition Height="Auto"/>  <!-- 2: Output -->
+                <RowDefinition Height="Auto"/>  <!-- 3: Toggle -->
+                <RowDefinition Height="Auto"/>  <!-- 4: Presets -->
+                <RowDefinition Height="Auto"/>  <!-- 5: Gain -->
+                <RowDefinition Height="Auto"/>  <!-- 6: Pitch -->
+                <RowDefinition Height="Auto"/>  <!-- 7: Echo -->
+                <RowDefinition Height="Auto"/>  <!-- 8: Reverb -->
+                <RowDefinition Height="Auto"/>  <!-- 9: Distortion -->
+                <RowDefinition Height="Auto"/>  <!-- 10: Robot -->
+                <RowDefinition Height="Auto"/>  <!-- 11: Meters -->
+                <RowDefinition Height="Auto"/>  <!-- 12: Status -->
+            </Grid.RowDefinitions>
+
+            <!-- Title -->
+            <TextBlock Grid.Row="0" Text="FunnyMic"
+                       FontSize="24" FontWeight="SemiBold"
+                       Foreground="#e4e4e7"
+                       HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+            <!-- Input Device -->
+            <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                <TextBlock Text="INPUT DEVICE" Foreground="#71717a" FontSize="10" FontWeight="SemiBold"
+                           Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding InputDevices}"
+                          SelectedItem="{Binding SelectedInput}"
+                          Foreground="Black"
+                          Padding="8,6" FontSize="12">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding FriendlyName}" Foreground="Black"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- Output Device -->
+            <StackPanel Grid.Row="2" Margin="0,0,0,20">
+                <TextBlock Text="OUTPUT DEVICE" Foreground="#71717a" FontSize="10" FontWeight="SemiBold"
+                           Margin="0,0,0,6"/>
+                <ComboBox ItemsSource="{Binding OutputDevices}"
+                          SelectedItem="{Binding SelectedOutput}"
+                          Foreground="Black"
+                          Padding="8,6" FontSize="12">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding FriendlyName}" Foreground="Black"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <!-- Toggle Button -->
+            <Grid Grid.Row="3" HorizontalAlignment="Center" Margin="0,0,0,20">
+                <StackPanel HorizontalAlignment="Center">
+                    <Button Command="{Binding ToggleCommand}"
+                            Width="100" Height="100" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border CornerRadius="50"
+                                        Background="{Binding IsActive, Converter={StaticResource BoolToColor}}"
+                                        Width="100" Height="100">
+                                    <TextBlock Text="{Binding ToggleButtonText}"
+                                               FontSize="22" FontWeight="SemiBold"
+                                               Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <!-- Bypass Indicator -->
+                    <TextBlock Text="BYPASS"
+                               Visibility="{Binding EffectsBypassed, Converter={StaticResource BoolToVis}}"
+                               Foreground="#f59e0b" FontSize="11" FontWeight="Bold"
+                               HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Presets -->
+            <StackPanel Grid.Row="4" Margin="0,0,0,16">
+                <TextBlock Text="PRESETS" Foreground="#71717a" FontSize="10" FontWeight="SemiBold"
+                           Margin="0,0,0,8"/>
+                <WrapPanel HorizontalAlignment="Center">
+                    <Button Content="Chipmunk" Style="{StaticResource PresetButton}"
+                            Command="{Binding PresetChipmunkCommand}"/>
+                    <Button Content="Deep Voice" Style="{StaticResource PresetButton}"
+                            Command="{Binding PresetDeepVoiceCommand}"/>
+                    <Button Content="Robot" Style="{StaticResource PresetButton}"
+                            Command="{Binding PresetRobotCommand}"/>
+                    <Button Content="Megaphone" Style="{StaticResource PresetButton}"
+                            Command="{Binding PresetMegaphoneCommand}"/>
+                    <Button Content="Echo Chamber" Style="{StaticResource PresetButton}"
+                            Command="{Binding PresetEchoChamberCommand}"/>
+                    <Button Content="Reset" Style="{StaticResource PresetButton}"
+                            Background="#991b1b"
+                            Command="{Binding PresetResetCommand}"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <!-- Gain Section -->
+            <Border Grid.Row="5" Style="{StaticResource EffectSection}">
+                <Border.OpacityMask>
+                    <SolidColorBrush Color="White"/>
+                </Border.OpacityMask>
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <TextBlock Text="GAIN" Foreground="#a1a1aa" FontSize="10" FontWeight="SemiBold"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding GainDisplayText}" Foreground="#22d3ee" FontSize="13" FontWeight="Bold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Slider Minimum="-20" Maximum="40" Value="{Binding GainDb}"
+                            TickFrequency="1" IsSnapToTickEnabled="False"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Pitch Section -->
+            <Border Grid.Row="6" Style="{StaticResource EffectSection}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <TextBlock Text="PITCH" Foreground="#a1a1aa" FontSize="10" FontWeight="SemiBold"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding PitchDisplayText}" Foreground="#a78bfa" FontSize="13" FontWeight="Bold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Slider Minimum="0.5" Maximum="2.0" Value="{Binding PitchFactor}"
+                            TickFrequency="0.01" IsSnapToTickEnabled="False"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Echo Section -->
+            <Border Grid.Row="7" Style="{StaticResource EffectSection}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <CheckBox Content="ECHO" IsChecked="{Binding EchoEnabled}"
+                                  Style="{StaticResource EffectToggle}" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{Binding EchoDelayDisplayText}" Foreground="#fb923c" FontSize="13" FontWeight="Bold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <TextBlock Text="Delay" Foreground="#71717a" FontSize="9" Margin="0,0,0,2"/>
+                    <Slider Minimum="50" Maximum="500" Value="{Binding EchoDelayMs}"
+                            TickFrequency="10" IsSnapToTickEnabled="False"/>
+                    <Grid Margin="0,4,0,0">
+                        <TextBlock Text="Feedback" Foreground="#71717a" FontSize="9"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding EchoFeedbackDisplayText}" Foreground="#fb923c" FontSize="11" FontWeight="Bold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Slider Minimum="0" Maximum="0.8" Value="{Binding EchoFeedback}"
+                            TickFrequency="0.01" IsSnapToTickEnabled="False"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Reverb Section -->
+            <Border Grid.Row="8" Style="{StaticResource EffectSection}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <CheckBox Content="REVERB" IsChecked="{Binding ReverbEnabled}"
+                                  Style="{StaticResource EffectToggle}" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{Binding ReverbMixDisplayText}" Foreground="#4ade80" FontSize="13" FontWeight="Bold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <TextBlock Text="Mix" Foreground="#71717a" FontSize="9" Margin="0,0,0,2"/>
+                    <Slider Minimum="0" Maximum="1" Value="{Binding ReverbMix}"
+                            TickFrequency="0.01" IsSnapToTickEnabled="False"/>
+                    <Grid Margin="0,4,0,0">
+                        <TextBlock Text="Decay" Foreground="#71717a" FontSize="9"
+                                   HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ReverbDecayDisplayText}" Foreground="#4ade80" FontSize="11" FontWeight="Bold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <Slider Minimum="0" Maximum="0.9" Value="{Binding ReverbDecay}"
+                            TickFrequency="0.01" IsSnapToTickEnabled="False"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Distortion Section -->
+            <Border Grid.Row="9" Style="{StaticResource EffectSection}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <CheckBox Content="DISTORTION" IsChecked="{Binding DistortionEnabled}"
+                                  Style="{StaticResource EffectToggle}" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{Binding DistortionDriveDisplayText}" Foreground="#f87171" FontSize="13" FontWeight="Bold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <TextBlock Text="Drive" Foreground="#71717a" FontSize="9" Margin="0,0,0,2"/>
+                    <Slider Minimum="1" Maximum="20" Value="{Binding DistortionDrive}"
+                            TickFrequency="0.5" IsSnapToTickEnabled="False"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Robot Section -->
+            <Border Grid.Row="10" Style="{StaticResource EffectSection}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <CheckBox Content="ROBOT" IsChecked="{Binding RobotEnabled}"
+                                  Style="{StaticResource EffectToggle}" HorizontalAlignment="Left"/>
+                        <TextBlock Text="{Binding RobotFrequencyDisplayText}" Foreground="#38bdf8" FontSize="13" FontWeight="Bold"
+                                   HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    </Grid>
+                    <TextBlock Text="Frequency" Foreground="#71717a" FontSize="9" Margin="0,0,0,2"/>
+                    <Slider Minimum="50" Maximum="500" Value="{Binding RobotFrequency}"
+                            TickFrequency="10" IsSnapToTickEnabled="False"/>
+                </StackPanel>
+            </Border>
+
+            <!-- Level Meters -->
+            <StackPanel Grid.Row="11" Margin="0,8,0,8">
+                <TextBlock Text="INPUT" Foreground="#71717a" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <Border Background="#27272a" CornerRadius="4" Height="10" Margin="0,0,0,12">
+                    <Border CornerRadius="4" HorizontalAlignment="Left"
+                            Width="{Binding InputLevel, Converter={StaticResource LevelToWidth}, ConverterParameter=370}"
+                            Background="{Binding InputLevel, Converter={StaticResource LevelToColor}}"/>
+                </Border>
+
+                <TextBlock Text="OUTPUT" Foreground="#71717a" FontSize="10" FontWeight="SemiBold" Margin="0,0,0,4"/>
+                <Border Background="#27272a" CornerRadius="4" Height="10">
+                    <Border CornerRadius="4" HorizontalAlignment="Left"
+                            Width="{Binding OutputLevel, Converter={StaticResource LevelToWidth}, ConverterParameter=370}"
+                            Background="{Binding OutputLevel, Converter={StaticResource LevelToColor}}"/>
+                </Border>
+            </StackPanel>
+
+            <!-- Status Bar -->
+            <TextBlock Grid.Row="12" Text="{Binding StatusText}"
+                       Foreground="#71717a" FontSize="11"
+                       HorizontalAlignment="Center" Margin="0,10,0,0"/>
+        </Grid>
+    </ScrollViewer>
+</Window>

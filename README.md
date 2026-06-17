@@ -1,4 +1,4 @@
-# FunnyMic
+# FunnyMic (NOT MAINTAINED - feel free to submit pull requests for issues that pop up)
 
 Real-time voice changer. Captures your microphone, applies effects, and outputs to a virtual or physical audio device.
 
